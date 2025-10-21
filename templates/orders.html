@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Danh sách đơn hàng</title>
+</head>
+<body>
+    <h1>🧾 Danh sách đơn hàng</h1>
+
+    <table border ="1" cellpadding="5" cellspacing="0">
+        <tr>
+            <th>Tên khách hàng</th>
+            <th>Tổng tiền</th>
+            <th>Ngày đặt</th>
+        </tr>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order['customer_name'] }}</td>
+            <td>{{ order['total_amount'] }}</td>
+            <td>{{ order['order_date'] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="/products">⬅ Quay lại sản phẩm</a>
+</body>
+</html>

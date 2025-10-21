@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Danh sách sản phẩm</title>
+</head>
+<body>
+    <h1>📦 Danh sách sản phẩm</h1>
+
+    <form method="POST" action="/add_product">
+        <input type="text" name="name" placeholder="Tên sản phẩm" required>
+        <input type="number" name="price" placeholder="Giá" required>
+        <input type="number" name="qty" placeholder="Số lượng" required>
+        <input type="text" name="unit" placeholder="Đơn vị" required>
+        <button type="submit">Thêm sản phẩm</button>
+    </form>
+
+    <table border="1" cellpadding="5" cellspacing="0">
+        <tr>
+            <th>Tên</th>
+            <th>Giá</th>
+            <th>Số lượng</th>
+            <th>Đơn vị</th>
+            <th>Hành động</th>
+        </tr>
+        {% for product in products %}
+        <tr>
+            <td>{{ product['product_name'] }}</td>
+            <td>{{ product['price'] }}</td>
+            <td>{{ product['qty'] }}</td>
+            <td>{{ product['unit'] }}</td>
+            <td>
+                <form method="POST" action="/update_product/{{ product['_id'] }}" style="display:inline;">
+                    <input type="text" name="name" placeholder="Tên mới">
+                    <input type="number" name="price" placeholder="Giá mới">
+                    <input type="number" name="qty" placeholder="Số lượng mới">
+                    <input type="text" name="unit" placeholder="Đơn vị mới">
+                    <button type="submit">Cập nhật</button>
+                </form>
+                <a href="/delete_product/{{ product['_id'] }}">Xoá</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="/orders">Xem danh sách đơn hàng</a>
+</body>
+</html>

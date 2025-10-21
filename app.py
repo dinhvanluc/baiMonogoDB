@@ -4,59 +4,61 @@ from bson.objectid import ObjectId
 
 app = Flask(__name__)
 
-# Kết nối MongoDB Atlas
-client = MongoClient("mongodb://localhost:27017/")
-db = client["demo"]
-collection = db["product"]
+# ---------- KẾT NỐI MONGODB ----------
+client = MongoClient("mongodb://127.0.0.1:27017/")
+db = client["sample_mflix"]
+movies_collection = db["movies"]  # 👉 Dùng dữ liệu phim
 
 
-
-#  Trang chủ - hiển thị danh sách phim
-
+# ---------- ROUTES CHÍNH ----------
 @app.route('/')
-def index():
-    movies = collection.find().limit(20)
-    return render_template('index.html', movies=movies)
+def home():
+    return redirect(url_for('show_movies'))
 
-@app.route('/add', methods=['GET', 'POST'])
+
+# ---------- HIỂN THỊ DANH SÁCH PHIM ----------
+@app.route('/movies')
+def show_movies():
+    movies = movies_collection.find({}, {"title": 1, "year": 1, "rated": 1}).limit(20)
+    return render_template('movies.html', movies=movies)
+
+
+# ---------- THÊM PHIM MỚI ----------
+@app.route('/add_movie', methods=['POST'])
 def add_movie():
-    if request.method == 'POST':
-        title = request.form['title']
-        director = request.form['director']
-        year = int(request.form['year'])
-        collection.insert_one({"title": title, "director": director, "year": year})
-        return redirect(url_for('index'))
-    return render_template('add.html')
+    title = request.form['title']
+    year = int(request.form['year'])
+    rated = request.form['rated']
+
+    movies_collection.insert_one({
+        'title': title,
+        'year': year,
+        'rated': rated
+    })
+    return redirect(url_for('show_movies'))
 
 
-@app.route('/edit/<id>', methods=['GET', 'POST'])
-def edit_movie(id):
-    movie = collection.find_one({'_id': ObjectId(id)})
-    if request.method == 'POST':
-        title = request.form['title']
-        director = request.form['director']
-        year = int(request.form['year'])
-        collection.update_one({'_id': ObjectId(id)}, {'$set': {'title': title, 'director': director, 'year': year}})
-        return redirect(url_for('index'))
-    return render_template('edit.html', movie=movie)
+# ---------- XOÁ PHIM ----------
+@app.route('/delete_movie/<movie_id>')
+def delete_movie(movie_id):
+    movies_collection.delete_one({'_id': ObjectId(movie_id)})
+    return redirect(url_for('show_movies'))
 
 
-@app.route('/delete/<id>')
-def delete_movie(id):
-    collection.delete_one({'_id': ObjectId(id)})
-    return redirect(url_for('index'))
+# ---------- CẬP NHẬT PHIM ----------
+@app.route('/update_movie/<movie_id>', methods=['POST'])
+def update_movie(movie_id):
+    title = request.form['title']
+    year = int(request.form['year'])
+    rated = request.form['rated']
+
+    movies_collection.update_one(
+        {'_id': ObjectId(movie_id)},
+        {'$set': {'title': title, 'year': year, 'rated': rated}}
+    )
+    return redirect(url_for('show_movies'))
 
 
-@app.route('/stats')
-def stats():
-    pipeline = [
-        {"$match": {"director": {"$ne": None}}},
-        {"$group": {"_id": "$director", "total_movies": {"$sum": 1}}},
-        {"$sort": {"total_movies": -1}},
-        {"$limit": 5}
-    ]
-    stats_data = list(collection.aggregate(pipeline))
-    return render_template('stats.html', stats=stats_data)
-
+# ---------- CHẠY APP ----------
 if __name__ == '__main__':
     app.run(debug=True)

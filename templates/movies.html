@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách phim</title>
+</head>
+<body>
+    <h1>Danh sách phim trong sample_mflix</h1>
+
+    <form action="/add_movie" method="post">
+        <input type="text" name="title" placeholder="Tên phim" required>
+        <input type="number" name="year" placeholder="Năm" required>
+        <input type="text" name="rated" placeholder="Phân loại (PG, R...)" required>
+        <button type="submit">Thêm phim</button>
+    </form>
+
+    <table border="1" cellpadding="5" cellspacing="0">
+        <tr>
+            <th>Tên phim</th>
+            <th>Năm</th>
+            <th>Phân loại</th>
+            <th>Hành động</th>
+        </tr>
+        {% for movie in movies %}
+        <tr>
+            <td>{{ movie.title }}</td>
+            <td>{{ movie.year }}</td>
+            <td>{{ movie.rated }}</td>
+            <td>
+                <form action="/delete_movie/{{ movie._id }}" method="get" style="display:inline;">
+                    <button type="submit">Xoá</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
