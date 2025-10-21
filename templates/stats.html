@@ -1,0 +1,23 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <title>Movie Stats</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-6 bg-gray-100">
+  <h1 class="text-2xl font-bold mb-4">🎥 Top 5 Directors with Most Movies</h1>
+  <table class="w-full bg-white shadow-md rounded">
+    <tr class="bg-gray-200">
+      <th class="p-2">Director</th>
+      <th class="p-2">Total Movies</th>
+    </tr>
+    {% for item in stats %}
+    <tr class="border-b">
+      <td class="p-2">{{ item._id }}</td>
+      <td class="p-2">{{ item.total_movies }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <a href="/" class="mt-4 inline-block bg-gray-600 text-white px-3 py-1 rounded">⬅ Back</a>
+</body>
+</html>
